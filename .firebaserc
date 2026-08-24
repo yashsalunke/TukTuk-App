@@ -1,0 +1,18 @@
+{
+  "projects": {
+    "default": "tuktukxi"
+  },
+  "targets": {
+    "tuktukxi": {
+      "hosting": {
+        "dev": [
+          "tuktukxi-dev"
+        ],
+        "prod": [
+          "tuktukxi"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

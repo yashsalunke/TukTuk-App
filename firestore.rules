@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function admin() {
+      return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update: if admin() || request.auth.uid == uid;
+    }
+
+    match /players/{id} { allow read: if true; allow write: if admin(); }
+    match /teamSettings/{id} { allow read: if true; allow write: if admin(); }
+    match /matches/{id} {
+      allow read: if true;
+      allow write: if admin();
+      match /innings/{inning} { allow read: if true; allow write: if admin(); }
+    }
+    match /{path=**}/innings/{inning} { allow read: if true; }
+    match /availability/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.playerId == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.playerId;
+      allow delete: if admin();
+    }
+    match /squadSelections/{id} { allow read: if true; allow write: if admin(); }
+    match /imports/{id} { allow read, write: if admin(); }
+    match /announcements/{id} { allow read: if true; allow write: if admin(); }
+    match /awards/{id} { allow read: if true; allow write: if admin(); }
+    match /polls/{id} { allow read: if true; allow write: if admin(); }
+    match /pollResponses/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.resource.data.userId == request.auth.uid;
+    }
+    match /forms/{id} { allow read: if true; allow write: if admin(); }
+    match /formResponses/{id} {
+      allow read: if admin();
+      allow create, update: if signedIn() && request.resource.data.userId == request.auth.uid;
+    }
+    // Deny every collection or subcollection not explicitly approved above.
+    match /{document=**} { allow read, write: if false; }
+  }
+}
