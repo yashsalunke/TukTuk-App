@@ -17,7 +17,6 @@ import {
   createMatch,
   deleteMatch,
   getMatches,
-  repairImportedOpponents,
   updateMatch,
 } from "../../services/firebase/matches";
 
@@ -108,19 +107,6 @@ export function MatchAdminPage() {
       setMessage("Unable to update match.");
     }
   }
-  async function repairOpponents() {
-    try {
-      const repaired = await repairImportedOpponents();
-      setMessage(
-        repaired
-          ? `${repaired} completed opponent name${repaired === 1 ? "" : "s"} rebuilt.`
-          : "No completed scorecard team names were found.",
-      );
-      load();
-    } catch {
-      setMessage("Unable to rebuild completed opponent names.");
-    }
-  }
   async function editOpponent(match: Match) {
     const opponent = window.prompt("Opponent name", match.opponent)?.trim();
     if (!opponent || opponent === match.opponent) return;
@@ -162,9 +148,6 @@ export function MatchAdminPage() {
             {message}
           </Alert>
         )}
-        <Button variant="outlined" onClick={() => void repairOpponents()}>
-          Rebuild completed opponent names
-        </Button>
         <Card component="form" onSubmit={submit}>
           <CardContent>
             <Stack spacing={2}>

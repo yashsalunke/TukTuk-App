@@ -64,6 +64,8 @@ All local phases are implemented and validated. Firebase Messaging delivery is i
 - Admin player management supports creation, editing, activation, and explicit one-to-one app-user linking. Linking is only performed by an admin after a user has signed in; existing conflicting links are safely cleared.
 - Admin Players can create missing Tuk Tuk players from completed scorecard innings. The admin-panel button is displayed beside Sign out for admins.
 - Admin player cards support deletion with confirmation; deleting a player safely unlinks any connected app user while leaving historic scorecard records intact.
+- The admin UI no longer exposes bulk opponent-name rebuild or scorecard-driven player creation actions.
+- Every new scorecard import checks the Tuk Tuk batting/bowling rows against the player directory and creates missing active players automatically.
 - Browser title now follows `teamSettings/main.teamName`. The favicon, Apple touch icon, PWA manifest, and notification icon use the Tuk Tuk 11 artwork with a versioned URL to refresh cached icons after deployment.
 - Manual match scheduling removes optional `undefined` values before writing to Firestore and displays/logs the actual scheduling error if a write still fails.
 - Global UI foundation is mobile-first: readable typography, clearer cards, form controls, tap targets, navigation spacing, and safe top-bar truncation for long team names.
@@ -77,6 +79,8 @@ All local phases are implemented and validated. Firebase Messaging delivery is i
 - Engagement domain types and Firestore access are now separated into `models/Engagement.ts` and `services/firebase/engagement.ts` for reusable forms/polls/response modules.
 - Admin → Member roles assigns existing signed-in users as Admin, Captain, Manager, or Player. An admin cannot remove their own admin role; player removal remains in Admin → Players.
 - Admin → Matches supports editing existing match metadata, including historic date, timing, availability deadline, venue/ground, format, overs, and notes for backfill.
+- Player detail pages show Tuk Tuk-only career batting and bowling statistics from completed imported innings.
+- Admin player add/edit uses a popup dialog, making the editor immediately visible on mobile and desktop.
 - Upcoming fixtures sort nearest first; completed matches sort newest first.
 
 ## Commands
@@ -99,6 +103,11 @@ All local phases are implemented and validated. Firebase Messaging delivery is i
 - `npm run typecheck`, `npm run lint`, `npm run test` (13 tests), and `npm run build` passed on 2026-08-24 after the engagement module refactor. Production build still warns about the large initial bundle and PDF worker only; the XLSX dependency increases that bundle.
 - `npm run typecheck`, `npm run lint`, `npm run test` (13 tests), and `npm run build` passed on 2026-08-24 after admin member-role management was added. Production build still warns about the large initial bundle and PDF worker only; the XLSX dependency increases that bundle.
 - `npm run typecheck`, `npm run lint`, `npm run test` (13 tests), and `npm run build` passed on 2026-08-24 after historical match backfill editing was added. Production build still warns about the large initial bundle and PDF worker only; the XLSX dependency increases that bundle.
+- `npm run typecheck`, `npm run lint`, `npm run test` (13 tests), and `npm run build` passed on 2026-08-24 after player-detail career statistics were added. Production build still warns about the large initial bundle and PDF worker only; the XLSX dependency increases that bundle.
+- `npm run typecheck`, `npm run lint`, `npm run test` (13 tests), and `npm run build` passed on 2026-08-24 after the player edit interaction fix. Production build still warns about the large initial bundle and PDF worker only; the XLSX dependency increases that bundle.
+- `npm run typecheck`, `npm run lint`, `npm run test` (13 tests), and `npm run build` passed on 2026-08-24 after moving player add/edit into a popup dialog. Production build still warns about the large initial bundle and PDF worker only; the XLSX dependency increases that bundle.
+- `npm run typecheck`, `npm run lint`, `npm run test` (13 tests), and `npm run build` passed on 2026-08-24 after removing the bulk opponent-rebuild and scorecard-player-creation admin actions. Production build still warns about the large initial bundle and PDF worker only; the XLSX dependency increases that bundle.
+- `npm run typecheck`, `npm run lint`, `npm run test` (13 tests), and `npm run build` passed on 2026-08-24 after automatic missing-player creation was added to scorecard imports. Production build still warns about the large initial bundle and PDF worker only; the XLSX dependency increases that bundle.
 - `npm run typecheck`, `npm run lint`, `npm run test`, and `npm run build` passed on 2026-08-24 after the combined PWA/Firebase Messaging worker was added. Production build warns about the large initial bundle and PDF worker only.
 - `npm run typecheck`, `npm run lint`, `npm run test`, and `npm run build` passed on 2026-08-24 after public-read/auth-action access changes. Production build still warns about the large initial bundle and PDF worker only.
 - `npm run typecheck`, `npm run lint`, `npm run test`, and `npm run build` passed on 2026-08-24 after branded PWA icon assets were added. Production build still warns about the large initial bundle and PDF worker only.

@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   CardContent,
+  Dialog,
   MenuItem,
   Stack,
   TextField,
@@ -14,7 +15,6 @@ import type { Player, PlayerRole } from "../../models/Player";
 import type { AppUser } from "../../models/AppUser";
 import {
   createPlayer,
-  createPlayersFromScorecards,
   deletePlayer,
   getPlayers,
   getUsers,
@@ -39,6 +39,7 @@ export function PlayerAdminPage() {
   const [form, setForm] = useState(empty);
   const [editing, setEditing] = useState<Player>();
   const [message, setMessage] = useState<string>();
+  const [editorOpen, setEditorOpen] = useState(false);
   const load = () =>
     void Promise.all([getPlayers(), getUsers()])
       .then(([nextPlayers, nextUsers]) => {
@@ -50,6 +51,7 @@ export function PlayerAdminPage() {
   const reset = () => {
     setForm(empty);
     setEditing(undefined);
+    setEditorOpen(false);
   };
   const change = (key: keyof typeof empty, value: string) =>
     setForm({ ...form, [key]: value });
@@ -64,6 +66,7 @@ export function PlayerAdminPage() {
       bowlingStyle: player.bowlingStyle ?? "",
       linkedUserId: player.linkedUserId ?? "",
     });
+    setEditorOpen(true);
   };
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -88,19 +91,6 @@ export function PlayerAdminPage() {
       setMessage(
         error instanceof Error ? error.message : "Unable to save player.",
       );
-    }
-  }
-  async function createFromScorecards() {
-    try {
-      const created = await createPlayersFromScorecards();
-      setMessage(
-        created
-          ? `${created} player${created === 1 ? "" : "s"} created from scorecards.`
-          : "All scorecard players already exist.",
-      );
-      load();
-    } catch {
-      setMessage("Unable to create players from scorecards.");
     }
   }
   async function remove(player: Player) {
@@ -134,91 +124,106 @@ export function PlayerAdminPage() {
             {message}
           </Alert>
         )}
-        <Button variant="outlined" onClick={() => void createFromScorecards()}>
-          Create players from scorecards
-        </Button>
-        <Card component="form" onSubmit={(event) => void submit(event)}>
-          <CardContent>
-            <Stack spacing={2}>
-              <Typography variant="h6">
-                {editing ? "Edit player" : "Add player"}
-              </Typography>
-              <TextField
-                label="Player name"
-                value={form.displayName}
-                onChange={(event) => change("displayName", event.target.value)}
-                required
-              />
-              <TextField
-                select
-                label="Role"
-                value={form.playerRole}
-                onChange={(event) => change("playerRole", event.target.value)}
-              >
-                {roles.map((role) => (
-                  <MenuItem key={role} value={role}>
-                    {role}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+          <Button
+            variant="contained"
+            onClick={() => {
+              setForm(empty);
+              setEditing(undefined);
+              setEditorOpen(true);
+            }}
+          >
+            Add player
+          </Button>
+        </Stack>
+        <Dialog open={editorOpen} onClose={reset} fullWidth maxWidth="sm">
+          <Card component="form" onSubmit={(event) => void submit(event)}>
+            <CardContent>
+              <Stack spacing={2}>
+                <Typography variant="h6">
+                  {editing ? "Edit player" : "Add player"}
+                </Typography>
                 <TextField
-                  label="Nickname"
-                  value={form.nickname}
-                  onChange={(event) => change("nickname", event.target.value)}
-                  fullWidth
-                />
-                <TextField
-                  label="Jersey number"
-                  type="number"
-                  value={form.jerseyNumber}
+                  label="Player name"
+                  value={form.displayName}
                   onChange={(event) =>
-                    change("jerseyNumber", event.target.value)
+                    change("displayName", event.target.value)
                   }
-                  fullWidth
-                />
-              </Stack>
-              <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-                <TextField
-                  label="Batting style"
-                  value={form.battingStyle}
-                  onChange={(event) =>
-                    change("battingStyle", event.target.value)
-                  }
-                  fullWidth
+                  required
                 />
                 <TextField
-                  label="Bowling style"
-                  value={form.bowlingStyle}
+                  select
+                  label="Role"
+                  value={form.playerRole}
+                  onChange={(event) => change("playerRole", event.target.value)}
+                >
+                  {roles.map((role) => (
+                    <MenuItem key={role} value={role}>
+                      {role}
+                    </MenuItem>
+                  ))}
+                </TextField>
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+                  <TextField
+                    label="Nickname"
+                    value={form.nickname}
+                    onChange={(event) => change("nickname", event.target.value)}
+                    fullWidth
+                  />
+                  <TextField
+                    label="Jersey number"
+                    type="number"
+                    value={form.jerseyNumber}
+                    onChange={(event) =>
+                      change("jerseyNumber", event.target.value)
+                    }
+                    fullWidth
+                  />
+                </Stack>
+                <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+                  <TextField
+                    label="Batting style"
+                    value={form.battingStyle}
+                    onChange={(event) =>
+                      change("battingStyle", event.target.value)
+                    }
+                    fullWidth
+                  />
+                  <TextField
+                    label="Bowling style"
+                    value={form.bowlingStyle}
+                    onChange={(event) =>
+                      change("bowlingStyle", event.target.value)
+                    }
+                    fullWidth
+                  />
+                </Stack>
+                <TextField
+                  select
+                  label="Linked app user"
+                  value={form.linkedUserId}
                   onChange={(event) =>
-                    change("bowlingStyle", event.target.value)
+                    change("linkedUserId", event.target.value)
                   }
-                  fullWidth
-                />
+                  helperText="Link only after the player has signed in at least once."
+                >
+                  <MenuItem value="">Not linked</MenuItem>
+                  {users.map((user) => (
+                    <MenuItem key={user.id} value={user.id}>
+                      {user.displayName} ({user.email})
+                    </MenuItem>
+                  ))}
+                </TextField>
+                <Stack direction="row" spacing={1}>
+                  <Button type="submit" variant="contained">
+                    {editing ? "Save player" : "Add player"}
+                  </Button>
+                  {editing && <Button onClick={reset}>Cancel</Button>}
+                </Stack>
               </Stack>
-              <TextField
-                select
-                label="Linked app user"
-                value={form.linkedUserId}
-                onChange={(event) => change("linkedUserId", event.target.value)}
-                helperText="Link only after the player has signed in at least once."
-              >
-                <MenuItem value="">Not linked</MenuItem>
-                {users.map((user) => (
-                  <MenuItem key={user.id} value={user.id}>
-                    {user.displayName} ({user.email})
-                  </MenuItem>
-                ))}
-              </TextField>
-              <Stack direction="row" spacing={1}>
-                <Button type="submit" variant="contained">
-                  {editing ? "Save player" : "Add player"}
-                </Button>
-                {editing && <Button onClick={reset}>Cancel</Button>}
-              </Stack>
-            </Stack>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </Dialog>
         {players.map((player) => (
           <Card key={player.id}>
             <CardContent
@@ -236,7 +241,9 @@ export function PlayerAdminPage() {
                   {player.linkedUserId ? " · Linked" : ""}
                 </Typography>
               </Stack>
-              <Button onClick={() => edit(player)}>Edit</Button>
+              <Button variant="outlined" onClick={() => edit(player)}>
+                Edit
+              </Button>
               <Button
                 onClick={() =>
                   void updatePlayer(player.id, { active: !player.active }).then(
